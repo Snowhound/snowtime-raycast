@@ -1,7 +1,7 @@
 import { describe, expect, test } from "vitest";
-import { ApiError, NO_ANSWER } from "../api/errors";
-import type { Entry } from "../api/types";
-import { menuError, nextRun, startAgainFrom } from "./menu";
+import { ApiError, NO_ANSWER } from "../../extension/src/api/errors";
+import type { Entry } from "../../extension/src/api/types";
+import { menuError, nextRun, startAgainFrom } from "../../extension/src/lib/menu";
 
 test("nextRun reads the API every fifth background run", () => {
   let count = 0;

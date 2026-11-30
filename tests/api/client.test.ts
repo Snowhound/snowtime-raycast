@@ -1,6 +1,6 @@
 import { describe, expect, test, vi } from "vitest";
-import { baseUrl, createClient } from "./client";
-import { ApiError, NO_ANSWER } from "./errors";
+import { baseUrl, createClient } from "../../extension/src/api/client";
+import { ApiError, NO_ANSWER } from "../../extension/src/api/errors";
 
 const entry = {
   id: "01920000-0000-7000-8000-000000000501",

@@ -1,5 +1,5 @@
 import { describe, expect, test } from "vitest";
-import { formatClock, formatDay, formatDuration, formatTime, lastDays } from "./format";
+import { formatClock, formatDay, formatDuration, formatTime, lastDays } from "../../extension/src/lib/format";
 
 // The tests run in Europe/Tallinn (vitest.config.ts): UTC+3 in summer, UTC+2 in winter.
 const now = new Date(2026, 9, 5, 10, 42); // Monday 5 October 2026, 10:42

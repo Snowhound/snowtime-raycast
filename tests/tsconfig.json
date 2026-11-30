@@ -1,0 +1,12 @@
+{
+  "$schema": "https://json.schemastore.org/tsconfig",
+  "extends": "../extension/tsconfig.json",
+  "include": ["**/*.ts", "**/*.tsx", "../extension/src/**/*", "../extension/raycast-env.d.ts"],
+  "exclude": ["node_modules"],
+  "compilerOptions": {
+    "lib": ["ES2023", "DOM", "DOM.Iterable"],
+    "noEmit": true,
+    // The tests type-check against the real @raycast/api, which only the extension installs.
+    "paths": { "@raycast/api": ["../extension/node_modules/@raycast/api"] }
+  }
+}

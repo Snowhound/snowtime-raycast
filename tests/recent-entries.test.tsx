@@ -1,6 +1,6 @@
 // @vitest-environment happy-dom
 import { describe, expect, test } from "vitest";
-import Command from "./recent-entries";
+import Command from "../extension/src/recent-entries";
 import {
   at,
   findRow,
@@ -13,9 +13,9 @@ import {
   useCommandTest,
   waitFor,
   within,
-} from "./test/render";
+} from "./support/render";
 
-import { projects } from "./test/snowtime";
+import { projects } from "./support/snowtime";
 
 const snowtime = useCommandTest({ name: "recent-entries" });
 

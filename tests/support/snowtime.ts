@@ -2,7 +2,7 @@
 // /api/v1 the extension makes, shaped as docs/api.md in the Snowtime repository says. Tests
 // install it as `fetch`, set up its data, and read what the extension asked of it.
 
-import type { Entry, ListedProject, Organization, User } from "../api";
+import type { Entry, ListedProject, Organization, User } from "../../extension/src/api";
 
 export const INSTANCE = "https://snowtime.example.com";
 

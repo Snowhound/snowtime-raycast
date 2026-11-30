@@ -1,7 +1,7 @@
 // @vitest-environment happy-dom
 import type { LaunchProps } from "@raycast/api";
 import { describe, expect, test } from "vitest";
-import Command from "./start-timer";
+import Command from "../extension/src/start-timer";
 import {
   at,
   choose,
@@ -15,8 +15,8 @@ import {
   useCommandTest,
   waitFor,
   within,
-} from "./test/render";
-import { orgs, projects } from "./test/snowtime";
+} from "./support/render";
+import { orgs, projects } from "./support/snowtime";
 
 const snowtime = useCommandTest({ name: "start-timer" });
 

@@ -1,6 +1,6 @@
 # Checks every push to main and every pull request: the extension lints, builds as the Store
-# will, and its tests pass. It sits outside extension/, so `npm run publish` doesn't copy
-# it into raycast/extensions.
+# will, and its tests pass. It and the tests sit outside extension/, so `npm run publish`
+# doesn't copy them into raycast/extensions.
 name: CI
 
 on:
@@ -28,7 +28,9 @@ jobs:
           # Node 22, as docs/development.md asks and Raycast runs extensions on.
           node-version: 22.x
           cache: npm
-          cache-dependency-path: extension/package-lock.json
+          cache-dependency-path: |
+            extension/package-lock.json
+            tests/package-lock.json
       - run: npm ci
       # `ray lint` checks that the owner, the snowhound Raycast organization, exists. The
       # organization isn't visible without signing in, so the lint signs in with a Raycast
@@ -39,4 +41,11 @@ jobs:
       # The distribution build type-checks, and writes raycast-env.d.ts, the types the tests'
       # type-check needs.
       - run: npm run build
+      # The tests import the extension's code and its installed @raycast packages, so they
+      # run after the extension's install and build.
+      - run: npm ci
+        working-directory: tests
+      - run: npm run lint
+        working-directory: tests
       - run: npm test
+        working-directory: tests

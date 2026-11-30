@@ -1,7 +1,7 @@
 // @vitest-environment happy-dom
 import { describe, expect, test } from "vitest";
-import Command from "./stop-timer";
-import { at, raycast, useCommandTest } from "./test/render";
+import Command from "../extension/src/stop-timer";
+import { at, raycast, useCommandTest } from "./support/render";
 
 const snowtime = useCommandTest({ name: "stop-timer", mode: "no-view" });
 

@@ -1,5 +1,5 @@
 import { expect, test } from "vitest";
-import { hourCycleFor } from "./clock";
+import { hourCycleFor } from "../../extension/src/lib/clock";
 
 test("hourCycleFor takes 12 or 24 hours as chosen", () => {
   expect(hourCycleFor("12-hour", "en-GB")).toBe("h12");

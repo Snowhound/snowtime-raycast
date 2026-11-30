@@ -41,7 +41,6 @@ Each folder holds one kind of code, so its name says where to look (decided 2026
 | `src/components/`   | Views and actions more than one command uses: the timer form, the entry actions, error views |
 | `src/hooks/`        | React hooks, such as `useElapsed`, which moves a running timer's minutes                     |
 | `src/lib/`          | Code that imports nothing from Raycast: formatting, names, rows, tickets, the menu's rules   |
-| `src/test/`         | The tests' stand-ins for `@raycast/api` and Snowtime, and their helpers                      |
 
 A command file only wires its view. Start Timer and Recent Entries take their entry
 actions from `components/entry-actions.tsx`, so both name, icon, and bind them alike.
@@ -300,13 +299,18 @@ Raycast supports only US English, so the extension does too, and doesn't transla
 
 ## Tests
 
-Every command has tests, beside it as `<command>.test.tsx` (decided 2026-10-09). They
-render the command and use it as a person would: they find rows by title, run actions by
-name, and type in the search bar and the form. Then they check what reached Snowtime and
-what Raycast was asked to show. Two stand-ins in `src/test/` make that possible outside
-Raycast:
+Every command has tests (decided 2026-10-09). They sit in `tests/` at the repository root,
+a package of their own, because `raycast/extensions` doesn't accept tests, test configs, or
+test-only packages in an extension (decided 2026-11-30, task 015). Each test mirrors its
+module's path under `extension/src/`, such as `tests/lib/format.test.ts` for
+`extension/src/lib/format.ts`.
 
-- `raycast-api.tsx` replaces `@raycast/api` (`vitest.config.mts` aliases it). Its
+The tests render the command and use it as a person would: they find rows by title, run
+actions by name, and type in the search bar and the form. Then they check what reached
+Snowtime and what Raycast was asked to show. Two stand-ins in `tests/support/` make that
+possible outside Raycast:
+
+- `raycast-api.tsx` replaces `@raycast/api` (`tests/vitest.config.mts` aliases it). Its
   components draw plain HTML that Testing Library queries: a row is a `listitem` named by
   its title, an action a `button`, a field a control named by its title. It records HUDs,
   toasts, launches, opened URLs, and copies, and keeps `Cache` and `LocalStorage` in
@@ -315,15 +319,17 @@ Raycast:
   each test sets up, and can fail a request or go offline.
 
 The real `@raycast/utils` runs on the stand-in, inlined so that its own imports reach it,
-so the tests also cover how the commands use `useCachedPromise` and `useForm`. The clock
-is fixed at the prototypes' moment, Monday 5 October 2026, 10:42 in Tallinn, so durations
-and day titles are exact.
+so the tests also cover how the commands use `useCachedPromise` and `useForm`. The tests
+use the copy the extension installs, and one React for both packages
+(`tests/vitest.config.mts`), so the tests install neither `@raycast` package and run after
+`npm install` in `extension/`. The clock is fixed at the prototypes' moment, Monday
+5 October 2026, 10:42 in Tallinn, so durations and day titles are exact.
 
 The stand-in can't show how Raycast draws a view, so a person still checks each command in
 Raycast (`docs/development.md`, "Checking a command"). The tests are type-checked with
-`tsconfig.test.json`, which adds the DOM types the main `tsconfig.json` leaves out of the
-extension. `react-dom` is pinned to the React version `@raycast/api` brings; an upgrade of
-`@raycast/api` that moves React moves it too.
+`tests/tsconfig.json`, which extends the extension's and adds the DOM types it leaves out.
+`react` and `react-dom` in `tests/package.json` are pinned to the React version
+`@raycast/api` brings; an upgrade of `@raycast/api` that moves React moves them too.
 
 ## Raycast Store rules
 
@@ -364,7 +370,7 @@ builds from a pull request to `raycast/extensions`, which copies the extension i
 monorepo. This repository stays the source of truth, and each release is a new pull
 request there.
 
-The extension sits in `extension/`, and the docs, tasks, prototypes, and agent
+The extension sits in `extension/`, and the tests, docs, tasks, prototypes, and agent
 instructions sit beside it at the root. `ray publish` copies the whole directory it runs
 from, skipping only `.git`, `node_modules`, and generated files, and reads no ignore list.
 Running it from `extension/` keeps everything else out of `raycast/extensions`. A script

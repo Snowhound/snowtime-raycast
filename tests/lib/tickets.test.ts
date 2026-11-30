@@ -1,6 +1,6 @@
 // The cases of Snowtime's src/lib/tickets.test.ts for the code ported here.
 import { describe, expect, test } from "vitest";
-import { detectTicket, keysIn, TICKET_PATTERN } from "./tickets";
+import { detectTicket, keysIn, TICKET_PATTERN } from "../../extension/src/lib/tickets";
 
 const none = new Set<string>();
 

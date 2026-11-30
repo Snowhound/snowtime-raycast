@@ -1,8 +1,8 @@
 // @vitest-environment happy-dom
 import { describe, expect, test } from "vitest";
-import Command from "./continue-timer";
-import { at, raycast, renderCommand, runAction, screen, settled, useCommandTest, waitFor } from "./test/render";
-import { orgs, projects } from "./test/snowtime";
+import Command from "../extension/src/continue-timer";
+import { at, raycast, renderCommand, runAction, screen, settled, useCommandTest, waitFor } from "./support/render";
+import { orgs, projects } from "./support/snowtime";
 
 const snowtime = useCommandTest({ name: "continue-timer" });
 

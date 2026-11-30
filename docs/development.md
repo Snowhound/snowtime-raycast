@@ -2,13 +2,22 @@
 
 ## Getting started
 
-Needs Node 22.22 or later and the Raycast app. The extension is in `extension/`, and every
-`npm` command runs there.
+Needs Node 22.22 or later and the Raycast app. The extension is in `extension/`, and its
+tests are a package of their own in `tests/` ([architecture](architecture/README.md),
+"Tests"). Each folder has its own `npm` commands.
 
 ```sh
 cd extension
 npm install
 npm run dev
+```
+
+The tests use the extension's installed packages, so install `extension/` first:
+
+```sh
+cd tests
+npm install
+npm test
 ```
 
 `npm run dev` (`ray develop`) adds the extension to Raycast and rebuilds it on every save.
@@ -28,7 +37,7 @@ timers alone.
 
 ## Checking a command
 
-`npm test` covers every command against stand-ins for Raycast and Snowtime
+`npm test` in `tests/` covers every command against stand-ins for Raycast and Snowtime
 ([architecture](architecture/README.md), "Tests"). They can't show how Raycast draws a
 view, and Raycast can't be driven by an agent, so a person checks each command in Raycast
 before its task is done: every state its prototype shows, in light and dark, and against
@@ -37,11 +46,12 @@ the local Snowtime. The prototypes are checked by agents first
 
 ## Continuous integration
 
-`.github/workflows/ci.yml` runs `npm ci`, `npm run lint`, `npm run build`, and `npm test`
-in `extension/` on Node 22, for every push to `main` and every pull request. The build
-comes before the tests: it writes `raycast-env.d.ts`, the generated types of the
-preferences and arguments, which git ignores and the tests' type-check needs. `ray build`
-without `-e dist` skips the type-check, so `npm run build` passes `-e dist`.
+`.github/workflows/ci.yml` runs on Node 22, for every push to `main` and every pull request.
+It runs `npm ci`, `npm run lint`, and `npm run build` in `extension/`, then `npm ci`,
+`npm run lint`, and `npm test` in `tests/`. The build comes before the tests: it writes
+`raycast-env.d.ts`, the generated types of the preferences and arguments, which git ignores
+and the tests' type-check needs. `ray build` without `-e dist` skips the type-check, so
+`npm run build` passes `-e dist`.
 
 `ray lint` checks with Raycast's API that `owner`, the snowhound organization, exists, and
 the organization isn't visible without signing in. The lint step therefore signs in with
@@ -52,11 +62,19 @@ and someone with access to the organization sets it again (decided 2026-10-10).
 
 ## Scripts
 
-| Command            | Does                                                                                                       |
-| ------------------ | ---------------------------------------------------------------------------------------------------------- |
-| `npm run dev`      | Runs the extension in Raycast and rebuilds it on save                                                      |
-| `npm run build`    | `ray build -e dist`: type-checks and builds the extension as the Store does                                |
-| `npm run lint`     | `ray lint`: the manifest, the icons, ESLint, and Prettier                                                  |
-| `npm test`         | Type-checks the tests, then runs them all in Europe/Tallinn; builds first if `raycast-env.d.ts` is missing |
-| `npm run fix-lint` | `ray lint --fix`                                                                                           |
-| `npm run publish`  | Opens the pull request to `raycast/extensions` (task 004)                                                  |
+In `extension/`:
+
+| Command            | Does                                                                        |
+| ------------------ | --------------------------------------------------------------------------- |
+| `npm run dev`      | Runs the extension in Raycast and rebuilds it on save                       |
+| `npm run build`    | `ray build -e dist`: type-checks and builds the extension as the Store does |
+| `npm run lint`     | `ray lint`: the manifest, the icons, ESLint, and Prettier                   |
+| `npm run fix-lint` | `ray lint --fix`                                                            |
+| `npm run publish`  | Opens the pull request to `raycast/extensions` (task 004)                   |
+
+In `tests/`:
+
+| Command        | Does                                                                                                                     |
+| -------------- | ------------------------------------------------------------------------------------------------------------------------ |
+| `npm test`     | Type-checks the tests, then runs them all in Europe/Tallinn; builds the extension first if `raycast-env.d.ts` is missing |
+| `npm run lint` | Prettier                                                                                                                 |

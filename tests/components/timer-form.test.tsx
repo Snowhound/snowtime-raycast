@@ -10,9 +10,9 @@ import {
   settled,
   useCommandTest,
   waitFor,
-} from "../test/render";
-import { orgs, projects } from "../test/snowtime";
-import { TimerForm, type TimerFormProps } from "./timer-form";
+} from "../support/render";
+import { orgs, projects } from "../support/snowtime";
+import { TimerForm, type TimerFormProps } from "../../extension/src/components/timer-form";
 
 const snowtime = useCommandTest({ name: "start-timer" });
 

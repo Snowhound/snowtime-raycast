@@ -1,5 +1,5 @@
 import { expect, test } from "vitest";
-import { newEntryId } from "./ids";
+import { newEntryId } from "../../extension/src/lib/ids";
 
 test("newEntryId is a UUID v7, and a later one sorts after", () => {
   const first = newEntryId();

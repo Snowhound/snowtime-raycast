@@ -1,6 +1,6 @@
 import { describe, expect, test } from "vitest";
-import type { Entry } from "../api/types";
-import { asTitle, continueNote, entryLabel, hudName, startedHud, stoppedHud } from "./names";
+import type { Entry } from "../../extension/src/api/types";
+import { asTitle, continueNote, entryLabel, hudName, startedHud, stoppedHud } from "../../extension/src/lib/names";
 
 test("entryLabel names an entry by its description, else its ticket, else a stand-in", () => {
   expect(entryLabel({ description: "Inbox triage", ticket: "OPS-7" })).toBe("Inbox triage");

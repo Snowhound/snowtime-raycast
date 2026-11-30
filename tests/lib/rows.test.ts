@@ -1,6 +1,14 @@
 import { describe, expect, test } from "vitest";
-import type { Entry } from "../api/types";
-import { groupByDay, matches, mergeByTicket, newTimerFrom, rowsFrom, suggestionsFrom, totalOf } from "./rows";
+import type { Entry } from "../../extension/src/api/types";
+import {
+  groupByDay,
+  matches,
+  mergeByTicket,
+  newTimerFrom,
+  rowsFrom,
+  suggestionsFrom,
+  totalOf,
+} from "../../extension/src/lib/rows";
 
 const website = { id: "website", name: "Website redesign", color: "#3b82b8" };
 const internal = { id: "internal", name: "Internal", color: null };

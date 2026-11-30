@@ -5,7 +5,7 @@ import {
   rememberedProject,
   rememberOrganization,
   rememberStart,
-} from "./organization";
+} from "../../extension/src/settings/organization";
 
 const store = vi.hoisted(() => new Map<string, string>());
 vi.mock("@raycast/api", () => ({

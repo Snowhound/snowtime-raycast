@@ -1,12 +1,12 @@
 // @vitest-environment happy-dom
 import type { LaunchProps } from "@raycast/api";
 import { describe, expect, test, vi } from "vitest";
-import type { RunningEntry } from "./api";
-import Command from "./running-timer";
-import { environment } from "./test/raycast-api";
-import { raycast, renderCommand, runAction, screen, settled, useCommandTest, waitFor, within } from "./test/render";
-import { NOW, orgs, projects } from "./test/snowtime";
-import { startTimer } from "./timer/start";
+import type { RunningEntry } from "../extension/src/api";
+import Command from "../extension/src/running-timer";
+import { environment } from "./support/raycast-api";
+import { raycast, renderCommand, runAction, screen, settled, useCommandTest, waitFor, within } from "./support/render";
+import { NOW, orgs, projects } from "./support/snowtime";
+import { startTimer } from "../extension/src/timer/start";
 
 const snowtime = useCommandTest({ name: "running-timer", mode: "menu-bar" });
 

@@ -1,0 +1,22 @@
+{
+  "name": "snowtime-raycast-tests",
+  "private": true,
+  "description": "Tests for the Snowtime Raycast extension, kept out of extension/ so the Store gets none of them.",
+  "scripts": {
+    "lint": "prettier --check .",
+    "pretest": "test -f ../extension/raycast-env.d.ts || npm --prefix ../extension run build",
+    "test": "tsc -p tsconfig.json && vitest run"
+  },
+  "devDependencies": {
+    "@testing-library/dom": "^10.4.2",
+    "@testing-library/react": "^16.3.3",
+    "@types/node": "22.19.17",
+    "@types/react": "19.0.10",
+    "happy-dom": "^20.14.6",
+    "prettier": "^3.9.9",
+    "react": "19.0.0",
+    "react-dom": "19.0.0",
+    "typescript": "~6.0.3",
+    "vitest": "^5.0.3"
+  }
+}

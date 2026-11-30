@@ -1,6 +1,6 @@
 import { beforeEach, describe, expect, test, vi } from "vitest";
-import { ApiError, NO_ANSWER } from "../api/errors";
-import { showApiFailure } from "./failure-toast";
+import { ApiError, NO_ANSWER } from "../../extension/src/api/errors";
+import { showApiFailure } from "../../extension/src/components/failure-toast";
 
 const raycast = vi.hoisted(() => ({
   environment: { entryPointMode: "view" },
