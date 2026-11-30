@@ -38,6 +38,9 @@ stop a timer need `write`.
 
 Starting a timer stops the running one first, wherever it runs, as in the web app.
 
+The extension doesn't change or delete entries yet, the running one included. Use the web
+app for that.
+
 To skip a step, type the description in Raycast's root search: Start Timer, Tab, then the
 text. Start Timer opens with the matching recent entries, or, when none matches, straight
 in the form. With Start Timer set as a fallback command, any text in the root search works
