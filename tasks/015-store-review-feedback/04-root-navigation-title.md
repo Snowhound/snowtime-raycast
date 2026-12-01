@@ -1,6 +1,6 @@
 # 04: No `navigationTitle` on root views
 
-Status: todo
+Status: done
 
 `raycast/extensions` reserves `navigationTitle` for pushed views, because Raycast shows the
 command title on the root view. Recent Entries' list, Start Timer's list and the form it
@@ -10,9 +10,9 @@ doc changes with the code.
 
 ## Acceptance criteria
 
-- [ ] The root views of Recent Entries, Start Timer, and Continue Timer set no
+- [x] The root views of Recent Entries, Start Timer, and Continue Timer set no
       `navigationTitle`, including Continue Timer's loading form
-- [ ] `TimerForm`'s `navigationTitle` is optional, and pushed forms (Edit and Start, Start
+- [x] `TimerForm`'s `navigationTitle` is optional, and pushed forms (Edit and Start, Start
       Timer's New Timer) keep theirs, as does the pushed Show Entries list
-- [ ] "Raycast Store rules" in `docs/architecture/README.md` says root views set no
+- [x] "Raycast Store rules" in `docs/architecture/README.md` says root views set no
       `navigationTitle`

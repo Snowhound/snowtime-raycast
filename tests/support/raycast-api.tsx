@@ -14,6 +14,7 @@ import {
   type ReactElement,
   type ReactNode,
 } from "react";
+import manifest from "../../extension/package.json";
 
 type Props = Record<string, any>; // eslint-disable-line @typescript-eslint/no-explicit-any
 
@@ -33,6 +34,8 @@ export const raycast = {
   huds: [] as string[],
   toasts: [] as RecordedToast[],
   launched: [] as { name: string; type: string; context?: unknown }[],
+  // Commands the user disabled, which `launchCommand` refuses.
+  disabled: new Set<string>(),
   opened: [] as string[],
   copied: [] as string[],
   preferencesOpened: 0,
@@ -72,6 +75,7 @@ export function resetRaycast(preferences: Record<string, unknown> = {}) {
   raycast.huds = [];
   raycast.toasts = [];
   raycast.launched = [];
+  raycast.disabled.clear();
   raycast.opened = [];
   raycast.copied = [];
   raycast.preferencesOpened = 0;
@@ -80,6 +84,11 @@ export function resetRaycast(preferences: Record<string, unknown> = {}) {
   raycast.localStorage.clear();
   raycast.cache.clear();
   Object.assign(environment, { entryPointName: "", entryPointMode: "view", launchType: "userInitiated" });
+}
+
+// The title Raycast shows on a view without `navigationTitle`: the running command's.
+function commandTitle() {
+  return manifest.commands.find((command) => command.name === environment.entryPointName)?.title;
 }
 
 // Enums and names. Icons and colors are their names, which is all a test needs.
@@ -140,6 +149,7 @@ export async function openExtensionPreferences() {
 }
 
 export async function launchCommand(options: { name: string; type: string; context?: unknown }) {
+  if (raycast.disabled.has(options.name)) throw new Error(`The command ${options.name} is disabled.`);
   raycast.launched.push(options);
 }
 
@@ -261,6 +271,7 @@ const ListContext = createContext({ rows: 0, add: () => () => {} });
 
 export function List({
   children,
+  navigationTitle,
   searchBarPlaceholder,
   searchText,
   onSearchTextChange,
@@ -273,7 +284,7 @@ export function List({
     return () => setRows((n) => n - 1);
   }, []);
   return (
-    <div data-view="list" aria-busy={!!isLoading}>
+    <div data-view="list" data-navigation-title={navigationTitle} aria-busy={!!isLoading}>
       <input
         role="searchbox"
         aria-label="Search"
@@ -340,7 +351,12 @@ export function Form({ children, actions, isLoading, navigationTitle }: Props) {
   const values = useRef<Record<string, unknown>>({});
   return (
     <FormContext.Provider value={{ values: values.current }}>
-      <div role="form" aria-label={navigationTitle} aria-busy={!!isLoading}>
+      <div
+        role="form"
+        aria-label={navigationTitle ?? commandTitle()}
+        data-navigation-title={navigationTitle}
+        aria-busy={!!isLoading}
+      >
         {children}
         <Actions actions={actions} />
       </div>

@@ -218,9 +218,12 @@ describe("Stop Timer", () => {
 describe("empty and failed lists", () => {
   test("say there are no entries in the range, and offer New Timer", async () => {
     await open();
+    expect(document.querySelector<HTMLElement>('[data-view="list"]')?.dataset.navigationTitle).toBeUndefined();
     const empty = await screen.findByRole("status", { name: "No entries since yesterday" });
     await runAction(empty, "New Timer");
-    expect(await screen.findByRole("form", { name: "Start Timer" })).toBeDefined();
+    // A pushed form names itself; the root list leaves that to Raycast.
+    const form = await screen.findByRole("form", { name: "Start Timer" });
+    expect(form.dataset.navigationTitle).toBe("Start Timer");
   });
 
   test("say to join an organization when the user has none", async () => {
@@ -269,6 +272,7 @@ describe("text from root search", () => {
     snowtime().seedWeek();
     await open({ description: "OPS-9 Budget review" });
     const form = await screen.findByRole("form", { name: "Start Timer" });
+    expect(form.dataset.navigationTitle).toBeUndefined();
     expect(within(form).getByLabelText("Description")).toHaveProperty("value", "Budget review");
     expect(within(form).getByLabelText("Ticket")).toHaveProperty("value", "OPS-9");
     expect(screen.queryByRole("searchbox")).toBeNull();

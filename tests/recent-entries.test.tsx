@@ -34,6 +34,11 @@ async function open() {
   await settled();
 }
 
+// The root list's own title; Raycast shows the command's title without one.
+function rootTitle() {
+  return document.querySelector<HTMLElement>('[data-view="list"]')?.dataset.navigationTitle;
+}
+
 describe("the list", () => {
   test("has every entry of the last 14 days, newest first, under its day with the day's total", async () => {
     snowtime().seedWeek();
@@ -125,8 +130,10 @@ describe("actions", () => {
   test("push the form prefilled from the entry", async () => {
     snowtime().seedWeek();
     await open();
+    expect(rootTitle()).toBeUndefined();
     await runAction(await findRow("Hero copy"), "Edit and Start");
     const form = await screen.findByRole("form", { name: "Edit and Start" });
+    expect(form.dataset.navigationTitle).toBe("Edit and Start");
     expect(within(form).getByLabelText("Description")).toHaveProperty("value", "Hero copy");
   });
 });
@@ -168,6 +175,16 @@ describe("empty and failed lists", () => {
     const empty = screen.getByRole("status", { name: "No entries in the last 14 days" });
     await runAction(empty, "Start Timer");
     expect(raycast.launched).toEqual([{ name: "start-timer", type: "userInitiated" }]);
+  });
+
+  test("say so when Start Timer is disabled", async () => {
+    raycast.disabled.add("start-timer");
+    await open();
+    await runAction(screen.getByRole("status", { name: "No entries in the last 14 days" }), "Start Timer");
+    expect(raycast.toasts.at(-1)).toMatchObject({
+      title: "Couldn't open Start Timer",
+      message: "The command start-timer is disabled.",
+    });
   });
 
   test("show the failure with Refresh, which loads the entries again", async () => {

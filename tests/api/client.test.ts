@@ -1,5 +1,5 @@
 import { describe, expect, test, vi } from "vitest";
-import { baseUrl, createClient } from "../../extension/src/api/client";
+import { baseUrl, createClient, hostOf } from "../../extension/src/api/client";
 import { ApiError, NO_ANSWER } from "../../extension/src/api/errors";
 
 const entry = {
@@ -25,6 +25,17 @@ function refusal(status: number, code: string, key: string) {
 // A refusal of the key itself, which carries its message.
 function keyRefusal(status: number, code: string, message: string, headers?: Record<string, string>) {
   return json(status, { error: { code, message } }, headers);
+}
+
+// A 200 whose body breaks off after the headers.
+function interrupted() {
+  const body = new ReadableStream({
+    start(controller) {
+      controller.enqueue(new TextEncoder().encode('{"id":'));
+      controller.error(new TypeError("terminated"));
+    },
+  });
+  return new Response(body, { status: 200, headers: { "content-type": "application/json" } });
 }
 
 // A fetch that answers each call with the next of `answers`; an Error is no answer.
@@ -63,6 +74,13 @@ describe("requests", () => {
   test("tolerate a trailing slash in the instance URL", () => {
     expect(baseUrl("https://snowtime.example.com/")).toBe("https://snowtime.example.com/api/v1");
     expect(baseUrl(" http://localhost:3000// ")).toBe("http://localhost:3000/api/v1");
+  });
+
+  test("go to the default instance when the Instance URL is cleared", async () => {
+    const fetchFn = fake(json(200, { user: {}, organizations: [] }));
+    await client(fetchFn, " ").me();
+    expect(fetchFn.mock.calls[0][0]).toBe("https://snowtime.snowhound.eu/api/v1/me");
+    expect(hostOf("")).toBe("snowtime.snowhound.eu");
   });
 
   test("send a write's input as JSON", async () => {
@@ -162,6 +180,11 @@ describe("errors", () => {
     expect(error).toMatchObject({ status: null, code: NO_ANSWER, message: "Can't reach snowtime.example.com." });
   });
 
+  test("a success whose body breaks off is no answer, not an empty one", async () => {
+    const error = await failureOf(client(fake(interrupted())).timer());
+    expect(error).toMatchObject({ status: null, code: NO_ANSWER, method: "GET" });
+  });
+
   test("an instance URL that isn't a URL is no answer too", async () => {
     const error = await failureOf(client(fetch, "snowtime example").me());
     expect(error).toMatchObject({ code: NO_ANSWER, message: "Can't reach snowtime example." });
@@ -176,6 +199,12 @@ describe("starting a timer", () => {
     expect(await client(fetchFn).startTimer("org-1", input)).toEqual({ started: entry, stopped: null });
     expect(fetchFn).toHaveBeenCalledTimes(2);
     expect(fetchFn.mock.calls[1][1]?.body).toBe(fetchFn.mock.calls[0][1]?.body);
+  });
+
+  test("retries once with the same id when the answer breaks off", async () => {
+    const fetchFn = fake(interrupted(), json(200, { started: entry, stopped: null }));
+    expect(await client(fetchFn).startTimer("org-1", input)).toEqual({ started: entry, stopped: null });
+    expect(fetchFn).toHaveBeenCalledTimes(2);
   });
 
   test("doesn't retry an answered failure", async () => {

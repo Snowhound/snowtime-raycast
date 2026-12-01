@@ -19,6 +19,6 @@ three. Subtasks 02, 04, and 07 conflict with recorded decisions in
 
 ## Acceptance criteria
 
-- [ ] Subtasks 01–07 are done
+- [ ] Subtasks 01–07 are done (02 waits for its reply to Greptile)
 - [ ] `npm run publish` updates the pull request, and its checks pass
 - [ ] Each Greptile comment has a reply that says what changed, or why nothing did

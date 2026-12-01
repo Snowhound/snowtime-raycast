@@ -96,6 +96,13 @@ describe("the menu", () => {
     await runAction(menu(), "Recent Entries…");
     expect(raycast.launched.map((l) => l.name)).toEqual(["start-timer", "continue-timer", "recent-entries"]);
   });
+
+  test("says so when a command it opens is disabled", async () => {
+    raycast.disabled.add("start-timer");
+    await run();
+    await runAction(menu(), "Start Timer…");
+    expect(raycast.huds).toEqual(["Couldn't open Start Timer: The command start-timer is disabled."]);
+  });
 });
 
 describe("reading the API", () => {

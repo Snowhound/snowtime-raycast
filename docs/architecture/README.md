@@ -54,7 +54,7 @@ Settings → API keys. Four extension preferences, which every command shares:
 
 | Preference        | Type        | Required | Default                         |
 | ----------------- | ----------- | -------- | ------------------------------- |
-| `instanceUrl`     | `textfield` | Yes      | `https://snowtime.snowhound.eu` |
+| `instanceUrl`     | `textfield` | No       | `https://snowtime.snowhound.eu` |
 | `apiKey`          | `password`  | Yes      | None                            |
 | `suggestionRange` | `dropdown`  | No       | Today and yesterday             |
 | `timeFormat`      | `dropdown`  | No       | System Default                  |
@@ -63,7 +63,9 @@ Settings → API keys. Four extension preferences, which every command shares:
   `password` preference encrypted. The Store forbids a separate setup command, and an
   extension may not use the Keychain.
 - `instanceUrl` lets the extension work against a self-hosted Snowtime at any address. The
-  client appends `/api/v1` and tolerates a trailing slash.
+  client appends `/api/v1` and tolerates a trailing slash. It isn't required, because
+  `raycast/extensions` doesn't accept a required preference with a default, so the client
+  uses the default when the user clears it (task 015).
 - The README and the preference descriptions say where to create the key and which scope
   each command needs: `read` for Recent Entries and the menu bar, `write` to start and stop.
 - Running Timer has one command preference of its own: `showStartAgain` (a `checkbox`,
@@ -112,6 +114,11 @@ works in one at a time:
   and the menu bar agree.
 - Without a choice, or when the user has left the remembered one, it takes the first by
   name, as `GET /api/v1/me` sorts them.
+- The timer form doesn't fall back for an organization passed in, such as the entry's
+  organization that Continue Timer passes. If the user has left it, the form shows a
+  failure and starts nothing, because the work belongs to that organization (decided
+  2026-11-30, task 015). It happens only when Snowtime failed to stop the timer of a
+  removed member, or when the user is removed while the form loads.
 - The timer form offers a `Form.Dropdown`, and Recent Entries a `List.Dropdown` in the search
   bar. Both are hidden when the user has one organization.
 - The running timer belongs to the organization it was started in, so stopping it needs no
@@ -349,15 +356,22 @@ Those that shape the design:
 - The icon is a 512 × 512 PNG that works in light and dark: `assets/extension-icon.png`,
   with `extension-icon@dark.png` beside it.
 - Command titles are `<verb> <noun>` or `<noun>` in Title Case, without articles: Start
-  Timer, Continue Timer, Stop Timer, Recent Entries, Running Timer.
+  Timer, Continue Timer, Stop Timer, Recent Entries, Running Timer. Each command's
+  `subtitle` is Snowtime, so root search shows which service a generic title belongs to.
+- The extension's `description` says it needs a Snowtime account and API key.
 - Configuration goes in preferences; there is no setup command.
 - Every list has an empty view and shows `isLoading` until data arrives, so the empty view
   doesn't flash. Every search bar and text field has a placeholder.
 - Actions use Title Case and an icon. Screens are pushed through Raycast's navigation, never
-  an own stack, and the root command keeps its `navigationTitle`.
+  an own stack. Only pushed views set `navigationTitle`; on a command's root view, Raycast
+  shows the command's title (task 015).
+- `launchCommand` fails when the user has disabled the command it opens, so every call
+  catches it: `components/launch.ts` shows the failure, and the menu bar's background
+  refresh ignores it.
 - No analytics and no Keychain access.
 - `README.md` explains the setup, because it needs an API key, and opens with the icon as
-  Linear's does. `help.md`, beside `package.json`, repeats the setup in short, and Raycast
+  Linear's does. Images only the README uses go in `media/`, because `assets/` is for what
+  the extension uses at runtime; the icons sit in both. `help.md`, beside `package.json`, repeats the setup in short, and Raycast
   shows it next to the form that asks for the API key (decided 2026-10-10). Screenshots go
   in `metadata/`: three to six PNGs at 2000 × 1250. `CHANGELOG.md` uses
   `## [Title] - {PR_MERGE_DATE}`.
