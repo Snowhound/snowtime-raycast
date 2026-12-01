@@ -369,12 +369,16 @@ Those that shape the design:
   catches it: `components/launch.ts` shows the failure, and the menu bar's background
   refresh ignores it.
 - No analytics and no Keychain access.
+- Code comments in `extension/` say what they need in place and name no doc or file outside
+  the extension, such as this doc or Snowtime's `docs/api.md`. `raycast/extensions` gets
+  only `extension/`, so its reviewers and later contributors couldn't follow such a path
+  (decided 2026-12-01). The docs point at the code instead.
 - `README.md` explains the setup, because it needs an API key, and opens with the icon as
   Linear's does. Images only the README uses go in `media/`, because `assets/` is for what
-  the extension uses at runtime; the icons sit in both. `help.md`, beside `package.json`, repeats the setup in short, and Raycast
-  shows it next to the form that asks for the API key (decided 2026-10-10). Screenshots go
-  in `metadata/`: three to six PNGs at 2000 × 1250. `CHANGELOG.md` uses
-  `## [Title] - {PR_MERGE_DATE}`.
+  the extension uses at runtime; the icons sit in both. `help.md`, beside `package.json`,
+  repeats the setup in short, and Raycast shows it next to the form that asks for the API
+  key (decided 2026-10-10). Screenshots go in `metadata/`: three to six PNGs at
+  2000 × 1250. `CHANGELOG.md` uses `## [Title] - {PR_MERGE_DATE}`.
 
 ## Repository and publishing
 
